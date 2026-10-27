@@ -241,8 +241,9 @@ impl ModelSerializer {
     }
 
     pub fn add_item(&mut self, item: &models::Item) -> anyhow::Result<()> {
-        let item_url = url::artifact_short(&item.id)?;
-        let item_iri = Iri::from_web_url(&item_url);
+        let item_url_short = url::artifact_short(&item.id)?;
+        let item_url_long = url::artifact_long(&item.slug)?;
+        let item_iri = Iri::from_web_url(&item_url_short);
 
         if let Some(schema_class) = &item.schema_class {
             self.graph.insert(
@@ -269,7 +270,7 @@ impl ModelSerializer {
         self.graph.insert(
             item_iri.clone(),
             NS.schema.get("url"),
-            Iri::new(item_url.to_string()),
+            Iri::new(item_url_long.to_string()),
         );
 
         let stripped_title = models::LocalizedString {
