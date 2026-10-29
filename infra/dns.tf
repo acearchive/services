@@ -112,3 +112,12 @@ resource "cloudflare_dns_record" "apex_cname_dkim" {
   ttl     = local.auto_ttl
   proxied = false
 }
+
+resource "cloudflare_dns_record" "apex_txt_dmarc" {
+  zone_id = data.cloudflare_zone.acearchive.id
+  name    = "_dmarc"
+  type    = "TXT"
+  content = "v=DMARC1; p=quarantine; pct=100; adkim=s; aspf=s"
+  ttl     = local.auto_ttl
+  proxied = false
+}
