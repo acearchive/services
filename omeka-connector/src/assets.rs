@@ -2,6 +2,7 @@ use std::{fmt, sync::LazyLock};
 
 use chrono::{DateTime, Utc};
 use serde::Serialize;
+use strip_markdown::strip_markdown;
 
 use super::{config, models, resolver::MediaLocation};
 
@@ -58,7 +59,9 @@ impl FilePageContext {
     pub fn from_location(location: &MediaLocation) -> Result<Self, anyhow::Error> {
         Ok(Self {
             title: match &location.item_title {
-                Some(item_title) => format!("{} | {}", location.file_title, item_title),
+                Some(item_title) => {
+                    format!("{} | {}", location.file_title, strip_markdown(item_title))
+                }
                 None => location.file_title.clone(),
             },
             base_domain: config::base_domain().to_owned(),
