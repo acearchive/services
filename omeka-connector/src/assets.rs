@@ -57,7 +57,10 @@ pub struct FilePageContext {
 impl FilePageContext {
     pub fn from_location(location: &MediaLocation) -> Result<Self, anyhow::Error> {
         Ok(Self {
-            title: location.filename.to_string(),
+            title: match &location.item_title {
+                Some(item_title) => format!("{} | {}", location.file_title, item_title),
+                None => location.file_title.clone(),
+            },
             base_domain: config::base_domain().to_owned(),
             page_url: location.page_url.to_string(),
             raw_url: location.raw_url.to_string(),

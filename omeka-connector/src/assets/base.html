@@ -2,7 +2,7 @@
   <html>
     <head>
       <meta charset="UTF-8" />
-      <title>{{ title }}</title>
+      <title>{{ title | escape }}</title>
       <link rel="canonical" href="{{ long_url }}" />
       <link rel="alternate" type="{{ media_type }}" href="{{ raw_url }}" />
       <link rel="icon" href="https://{{ base_domain }}/images/favicon-64x64.png" />

@@ -111,11 +111,20 @@ pub struct MediaLocation {
     pub omeka_url: reqwest::Url,
     pub canonical_url: CanonicalUrl,
     pub media_type: String,
-    pub filename: omeka::AceFilename,
+    pub file_title: String,
+    pub item_title: Option<String>,
     pub page_url: reqwest::Url,
     pub raw_url: reqwest::Url,
     pub short_url: reqwest::Url,
     pub long_url: reqwest::Url,
+}
+
+#[derive(Debug)]
+struct CanonicalItem {
+    internal_id: omeka::InternalId,
+    id: omeka::AceId,
+    slug: omeka::AceSlug,
+    title: Option<String>,
 }
 
 #[derive(Debug)]
@@ -149,11 +158,8 @@ impl Resolver {
     /// Resolve Ace Archive identifiers to an Omeka internal item ID.
     ///
     /// Given the ID or slug of an item in the collection, return its internal Omeka ID, its Ace
-    /// Archive ID, and its canonical slug.
-    async fn resolve_canonical_item(
-        &self,
-        key: ItemKey,
-    ) -> anyhow::Result<(omeka::InternalId, omeka::AceId, omeka::AceSlug)> {
+    /// Archive ID, its canonical slug, and its title.
+    async fn resolve_canonical_item(&self, key: ItemKey) -> anyhow::Result<CanonicalItem> {
         Ok(match key {
             ItemKey::ById(id) => {
                 let (response, _) = self
@@ -180,7 +186,14 @@ impl Resolver {
                 let canonical_slug =
                     item_response.expect_one(omeka::Property::Slug, |i| &i.slug)?;
 
-                (item_response.internal_id, id, canonical_slug)
+                CanonicalItem {
+                    internal_id: item_response.internal_id,
+                    id,
+                    slug: canonical_slug,
+                    title: item_response
+                        .maybe_localized(omeka::Property::Title, |i| &i.title)
+                        .map(|title| title.value),
+                }
             }
             ItemKey::BySlug(slug) => {
                 let (response, _) = self
@@ -205,7 +218,14 @@ impl Resolver {
                     Some(item_response) => {
                         let id = item_response.expect_one(omeka::Property::AceId, |i| &i.id)?;
 
-                        (item_response.internal_id, id, slug)
+                        CanonicalItem {
+                            internal_id: item_response.internal_id,
+                            id,
+                            slug,
+                            title: item_response
+                                .maybe_localized(omeka::Property::Title, |i| &i.title)
+                                .map(|title| title.value),
+                        }
                     }
                     None => {
                         let (response, _) = self
@@ -233,7 +253,14 @@ impl Resolver {
                         let canonical_slug =
                             item_response.expect_one(omeka::Property::Slug, |i| &i.slug)?;
 
-                        (item_response.internal_id, id, canonical_slug)
+                        CanonicalItem {
+                            internal_id: item_response.internal_id,
+                            id,
+                            slug: canonical_slug,
+                            title: item_response
+                                .maybe_localized(omeka::Property::Title, |i| &i.title)
+                                .map(|title| title.value),
+                        }
                     }
                 }
             }
@@ -252,8 +279,12 @@ impl Resolver {
             return Ok(cached_media_location);
         }
 
-        let (internal_item_id, id, canonical_slug) =
-            self.resolve_canonical_item(key.clone().into()).await?;
+        let CanonicalItem {
+            internal_id: internal_item_id,
+            id,
+            slug: canonical_slug,
+            title: item_title,
+        } = self.resolve_canonical_item(key.clone().into()).await?;
 
         let (response, _) = self
             .client
@@ -304,7 +335,10 @@ impl Resolver {
                         _ => CanonicalUrl::AlreadyCanonical,
                     },
                     media_type: media_response.media_type.clone(),
-                    filename: canonical_filename.clone(),
+                    file_title: media_response
+                        .maybe_one(omeka::Property::Title, |m| &m.title)
+                        .unwrap_or_else(|| canonical_filename.to_string()),
+                    item_title,
                     page_url: url::artifact_long(&canonical_slug)?,
                     raw_url: MediaLocator::Raw {
                         id: id.clone(),
@@ -370,7 +404,10 @@ impl Resolver {
                         ),
                     },
                     media_type: media_response.media_type.clone(),
-                    filename: canonical_filename.clone(),
+                    file_title: media_response
+                        .maybe_one(omeka::Property::Title, |m| &m.title)
+                        .unwrap_or_else(|| canonical_filename.to_string()),
+                    item_title,
                     page_url: url::artifact_long(&canonical_slug)?,
                     raw_url: MediaLocator::Raw {
                         id: id.clone(),
