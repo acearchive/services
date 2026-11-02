@@ -29,6 +29,12 @@ run-hha-archive:
 deploy-hha-archive:
   npx wrangler@latest deploy
 
+# run the omeka connector locally
+[group("omeka connector")]
+[working-directory: "./omeka-connector/"]
+run-omeka-connector:
+  cargo run --bin acearchive-data-connector
+
 # run an opentofu command
 [group("infrastructure")]
 tofu *args:
