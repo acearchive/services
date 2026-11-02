@@ -50,6 +50,7 @@ pub struct FilePageContext {
     pub page_url: String,
     pub raw_url: String,
     pub short_url: String,
+    pub long_url: String,
     pub media_type: String,
 }
 
@@ -61,6 +62,7 @@ impl FilePageContext {
             page_url: location.page_url.to_string(),
             raw_url: location.raw_url.to_string(),
             short_url: location.short_url.to_string(),
+            long_url: location.long_url.to_string(),
             media_type: location.media_type.clone(),
         })
     }
@@ -120,9 +122,11 @@ impl FilePage {
 
         let mut template_context = tera::Context::new();
         template_context.insert("title", &page_context.title);
+        template_context.insert("media_type", &page_context.media_type);
         template_context.insert("base_domain", &page_context.base_domain);
         template_context.insert("page_url", &page_context.page_url);
         template_context.insert("raw_url", &page_context.raw_url);
+        template_context.insert("long_url", &page_context.long_url);
         template_context.insert("short_url", &page_context.short_url);
         template_context.insert("embed", &fragment);
 

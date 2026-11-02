@@ -115,6 +115,7 @@ pub struct MediaLocation {
     pub page_url: reqwest::Url,
     pub raw_url: reqwest::Url,
     pub short_url: reqwest::Url,
+    pub long_url: reqwest::Url,
 }
 
 #[derive(Debug)]
@@ -312,6 +313,11 @@ impl Resolver {
                     .to_url()?,
                     short_url: MediaLocator::Short {
                         id,
+                        filename: canonical_filename.clone(),
+                    }
+                    .to_url()?,
+                    long_url: MediaLocator::Long {
+                        slug: canonical_slug,
                         filename: canonical_filename,
                     }
                     .to_url()?,
@@ -373,6 +379,11 @@ impl Resolver {
                     .to_url()?,
                     short_url: MediaLocator::Short {
                         id,
+                        filename: canonical_filename.clone(),
+                    }
+                    .to_url()?,
+                    long_url: MediaLocator::Long {
+                        slug: canonical_slug,
                         filename: canonical_filename,
                     }
                     .to_url()?,
