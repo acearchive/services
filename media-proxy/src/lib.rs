@@ -48,6 +48,10 @@ async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
     let mut response = Fetch::Request(upstream_request).send().await?.cloned()?;
     let response_headers = response.headers_mut();
     response_headers.set("Cache-Control", &format!("public, max-age={cache_ttl}"))?;
+    response_headers.set(
+        "Content-Security-Policy",
+        "default-src 'self'; style-src 'self' https://acearchive.lgbt; img-src 'self' https://acearchive.lgbt; frame-ancestors 'self'",
+    )?;
 
     Ok(response)
 }
