@@ -50,7 +50,7 @@ async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
     response_headers.set("Cache-Control", &format!("public, max-age={cache_ttl}"))?;
     response_headers.set(
         "Content-Security-Policy",
-        "default-src 'self'; style-src 'self' https://acearchive.lgbt; img-src 'self' https://acearchive.lgbt; font-src 'self' https://acearchive.lgbt; frame-ancestors 'self'",
+        "default-src 'self' https://acearchive.lgbt; frame-ancestors 'self'",
     )?;
 
     Ok(response)
